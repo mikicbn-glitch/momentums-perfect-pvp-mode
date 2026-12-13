@@ -1,0 +1,92 @@
+name: Build Fabric Mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fabric-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build / Java 21 / Minecraft 1.21.11
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 9.2.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Verify build environment and project metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          gradle --version
+          python3 -m json.tool src/main/resources/fabric.mod.json >/dev/null
+          test -f settings.gradle
+          test -f build.gradle
+          test -f gradle.properties
+          grep -q '^minecraft_version=1.21.11$' gradle.properties
+          grep -q '^mod_version=0.1.0-alpha07$' gradle.properties
+
+      - name: Build remapped mod
+        run: gradle --no-daemon --no-configuration-cache --stacktrace clean build
+
+      - name: Verify installable JAR
+        id: jar
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          candidates=(build/libs/*.jar)
+          installable=()
+          for file in "${candidates[@]}"; do
+            [[ "$file" == *-sources.jar || "$file" == *-dev.jar ]] && continue
+            installable+=("$file")
+          done
+          if (( ${#installable[@]} != 1 )); then
+            printf 'Expected exactly one installable JAR, found %s\n' "${#installable[@]}" >&2
+            printf '%s\n' "${candidates[@]}" >&2
+            exit 1
+          fi
+          jar tf "${installable[0]}" >/dev/null
+          unzip -p "${installable[0]}" fabric.mod.json | python3 -m json.tool >/dev/null
+          echo "jar_path=${installable[0]}" >> "$GITHUB_OUTPUT"
+          echo "Verified: ${installable[0]}"
+
+      - name: Upload installable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: momentums-perfect-pvp-mode-alpha07
+          path: ${{ steps.jar.outputs.jar_path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Build summary
+        if: always()
+        run: |
+          {
+            echo '## Momentum Fabric build'
+            echo '- Minecraft: 1.21.11'
+            echo '- Java: 21'
+            echo '- Gradle: 9.2.1'
+            echo '- Mod: Alpha07'
+            echo '- Job result: ${{ job.status }}'
+          } >> "$GITHUB_STEP_SUMMARY"

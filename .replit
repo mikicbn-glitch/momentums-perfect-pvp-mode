@@ -1,0 +1,5 @@
+run = "bash build.sh"
+entrypoint = "build.gradle"
+
+[env]
+JAVA_TOOL_OPTIONS = "-Xmx2G"

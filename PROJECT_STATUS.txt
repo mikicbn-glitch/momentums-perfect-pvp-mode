@@ -1,0 +1,18 @@
+Momentum's Perfect PvP Mode — Alpha 08
+Target: Minecraft Java 1.21.11 / Fabric / Java 21
+
+Implemented:
+- Right Shift settings menu.
+- Persistent JSON configuration for settings, smart key chords and macro presets.
+- Smart key chords: keyboard key, optional mouse button, Shift/Ctrl/Alt/Super modifiers; rising-edge activation.
+- In-game keyboard/mouse capture screen; duplicate chord prevention and maximum binding count.
+- Macro editor: add steps, cycle action type, change delay, change hotbar slot, remove last step, reorder selected step, persistent preset, start/cancel.
+- Macro runner: WAIT, SELECT_HOTBAR_SLOT, USE_MAIN_HAND; maximum 128 steps; one instruction per tick; restores original hotbar slot after completion/cancel.
+- Read-only training target inspector: nearest visible pickable entity in configured range and distance. No attack automation or entity modification.
+- GitHub Actions build workflow and local build script.
+
+Important limitations:
+- Macro editor currently edits one saved preset; multiple named preset management/import-export is not implemented.
+- Key capture creates a hotbar-slot-1 binding; per-binding action/slot editing and conflict warnings against Minecraft's native keybind registry are not yet implemented.
+- Training screen is a read-only target/range inspector, not a spawned dummy or scenario editor.
+- Build and Minecraft runtime compatibility have NOT been verified in this environment. A real Gradle/Fabric build is still required through GitHub Actions or a local Gradle 9.2.1+ environment.
