@@ -12,7 +12,6 @@ import java.util.Comparator;
 public final class TrainingScreen extends Screen {
     public TrainingScreen() { super(Component.literal("Antrenman hedef göstergesi")); }
     @Override public void render(GuiGraphics g,int mx,int my,float delta) {
-        renderBackground(g,mx,my,delta);
         int range=MomentumsPerfectPvpModeClient.getTrainingRange();
         g.fill(width/2-145,height/2-65,width/2+145,height/2+65,0xE91A1D27);
         g.drawCenteredString(font,title,width/2,height/2-52,0xFFFFFFFF);
