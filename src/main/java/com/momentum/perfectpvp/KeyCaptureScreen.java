@@ -11,7 +11,6 @@ import org.lwjgl.glfw.GLFW;
 public final class KeyCaptureScreen extends Screen {
     public KeyCaptureScreen() { super(Component.literal("Tuş kombinasyonu kaydet")); }
     @Override public void render(GuiGraphics g,int mx,int my,float delta) {
-        renderBackground(g,mx,my,delta);
         g.drawCenteredString(font,"Bir klavye tuşuna bas. İptal: ESC",width/2,height/2-18,0xFFFFFFFF);
         g.drawCenteredString(font,"Shift / Ctrl / Alt tuşlarını birlikte tutabilirsin.",width/2,height/2+2,0xFFB9C7D8);
         super.render(g,mx,my,delta);
