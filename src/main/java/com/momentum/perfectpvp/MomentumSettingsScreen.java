@@ -109,7 +109,6 @@ public final class MomentumSettingsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = this.height / 2 - 135;
         graphics.fill(left, top, left + PANEL_WIDTH, top + 296, 0xE91A1D27);
