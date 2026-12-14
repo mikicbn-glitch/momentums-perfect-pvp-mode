@@ -19,7 +19,7 @@ public final class SmartKeyEngine {
             return;
         }
         previousStates.keySet().removeIf(index -> index < 0 || index >= bindings.size());
-        long window = client.getWindow().getWindow();
+        long window = client.getWindow().handle();
         for (int i = 0; i < bindings.size(); i++) {
             SmartKeyBinding binding = bindings.get(i);
             if (binding == null || !binding.enabled || binding.action == null) continue;
