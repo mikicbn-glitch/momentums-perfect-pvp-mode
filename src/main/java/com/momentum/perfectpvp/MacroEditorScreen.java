@@ -73,7 +73,6 @@ public final class MacroEditorScreen extends Screen {
         if (!macro.steps.isEmpty()) { MacroStep step=macro.steps.get(Math.min(selected,macro.steps.size()-1)); step.delayTicks=Math.max(0,Math.min(1200,step.delayTicks+amount)); MomentumsPerfectPvpModeClient.getConfig().save(); rebuildWidgets(); }
     }
     @Override public void render(GuiGraphics g, int mx, int my, float delta) {
-        renderBackground(g,mx,my,delta);
         int x=width/2-155, y=height/2-118;
         g.fill(x,y,x+310,y+275,0xE91A1D27);
         g.drawCenteredString(font,title,width/2,y+8,0xFFFFFFFF);
