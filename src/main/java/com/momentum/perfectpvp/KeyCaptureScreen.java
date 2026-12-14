@@ -2,6 +2,8 @@ package com.momentum.perfectpvp;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -14,7 +16,9 @@ public final class KeyCaptureScreen extends Screen {
         g.drawCenteredString(font,"Shift / Ctrl / Alt tuşlarını birlikte tutabilirsin.",width/2,height/2+2,0xFFB9C7D8);
         super.render(g,mx,my,delta);
     }
-    @Override public boolean keyPressed(int keyCode,int scanCode,int modifiers) {
+    @Override public boolean keyPressed(KeyEvent event) {
+        int keyCode = event.key();
+        int modifiers = event.modifiers();
         if(keyCode==GLFW.GLFW_KEY_ESCAPE){onClose();return true;}
         if(keyCode==GLFW.GLFW_KEY_LEFT_SHIFT||keyCode==GLFW.GLFW_KEY_RIGHT_SHIFT||keyCode==GLFW.GLFW_KEY_LEFT_CONTROL||keyCode==GLFW.GLFW_KEY_RIGHT_CONTROL||keyCode==GLFW.GLFW_KEY_LEFT_ALT||keyCode==GLFW.GLFW_KEY_RIGHT_ALT) return true;
         int mask=0;
@@ -25,12 +29,13 @@ public final class KeyCaptureScreen extends Screen {
         if(minecraft!=null) minecraft.setScreen(new MomentumSettingsScreen(added?"Kombinasyon kaydedildi":"Tuş çakışıyor veya sınır dolu"));
         return true;
     }
-    @Override public boolean mouseClicked(double x,double y,int button) {
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int button = event.button();
         if(button>=0 && button<=7) {
             boolean added=MomentumsPerfectPvpModeClient.addSmartBinding(new SmartKeyBinding("Fare kombinasyonu",GLFW.GLFW_KEY_K,button,0,SmartKeyBinding.Action.SELECT_HOTBAR_SLOT,0));
             if(minecraft!=null) minecraft.setScreen(new MomentumSettingsScreen(added?"K + fare kombinasyonu kaydedildi":"Kombinasyon zaten var / sınır dolu"));
             return true;
         }
-        return super.mouseClicked(x,y,button);
+        return super.mouseClicked(event, doubleClick);
     }
 }
