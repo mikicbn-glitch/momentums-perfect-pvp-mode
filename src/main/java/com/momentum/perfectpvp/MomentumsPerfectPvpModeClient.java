@@ -5,8 +5,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -39,6 +37,7 @@ public final class MomentumsPerfectPvpModeClient implements ClientModInitializer
                 }
             }
             SMART_KEY_ENGINE.tick(client, config.smartBindings);
+            TrainingTools.tick(client);
         });
     }
 
@@ -46,24 +45,23 @@ public final class MomentumsPerfectPvpModeClient implements ClientModInitializer
         return config;
     }
 
+    /** Adds a chord unless it is invalid, a duplicate, or the list is full. */
     public static boolean addSmartBinding(SmartKeyBinding binding) {
         if (binding == null || config == null || config.smartBindings == null
-                || config.smartBindings.size() >= 64) return false;
+                || !binding.isValid() || config.smartBindings.size() >= MomentumConfig.MAX_BINDINGS) {
+            return false;
+        }
         for (SmartKeyBinding existing : config.smartBindings) {
-            if (existing != null && existing.keyCode == binding.keyCode
-                    && existing.mouseButton == binding.mouseButton
-                    && existing.modifiers == binding.modifiers) {
-                return false;
-            }
+            if (existing != null && existing.sameChord(binding)) return false;
         }
         config.smartBindings.add(binding);
         config.save();
         return true;
     }
 
-    public static void removeLastSmartBinding() {
-        if (!config.smartBindings.isEmpty()) {
-            config.smartBindings.remove(config.smartBindings.size() - 1);
+    public static void removeSmartBinding(int index) {
+        if (index >= 0 && index < config.smartBindings.size()) {
+            config.smartBindings.remove(index);
             config.save();
         }
     }
